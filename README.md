@@ -10,8 +10,6 @@ Hello World API endpoint built with Python and FastAPI.
 
 ## Setup
 
-Activate virtual environment:
-
 ```bash
 source venv/bin/activate #activate virtual environment
 pip install -r requirements.txt #install dependencies
