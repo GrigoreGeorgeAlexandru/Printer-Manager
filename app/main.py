@@ -1,7 +1,11 @@
 from fastapi import FastAPI
+from app.db.session import SessionLocal
 
-app = FastAPI(title="FastAPI Hello World Example")
+app = FastAPI()
 
-@app.get("/")
-def hello():
-    return {"message": "Hello World"}
+@app.get("/health")
+def health_check():
+    db = SessionLocal()
+    db.execute("SELECT 1")
+    db.close()
+    return {"status": "Database connected"}
