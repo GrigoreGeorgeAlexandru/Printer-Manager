@@ -22,7 +22,23 @@ uvicorn app.main:app --reload #run app
 PostgreSQL runs in a Docker container.
 
 ### Start Database
+
 ```bash
 docker start postgres
 
 ```
+
+### OpenAPI Documentation
+
+```bash
+uvicorn app.main:app --reload #run the app
+
+```
+
+access: http://localhost:8000/docs
+
+### Core Endpoints
+
+- `/printers` – manage printers
+- `/companies` – manage client companies
+- `/reservations` – manage printer reservations
