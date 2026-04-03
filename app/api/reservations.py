@@ -2,18 +2,21 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from typing import List
-
+from app.core.security import get_current_user
 from app.api.deps import get_db
 from app.db.models import Reservation, Printer
 from app.schemas.reservation import ReservationCreate, ReservationUpdate, ReservationOut
 
-router = APIRouter(prefix="/reservations", tags=["Reservations"])
+from app.core.rbac import require_role
+
+router = APIRouter(tags=["Reservations"])
 
 #Create
 @router.post("/", response_model=ReservationOut, status_code=status.HTTP_201_CREATED)
 def create_reservation(
     data: ReservationCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user) ,
 ):
     # Check printer exists
     printer = db.query(Printer).filter(Printer.id == data.printer_id).first()
@@ -37,7 +40,7 @@ def create_reservation(
 
     reservation = Reservation(
         **data.model_dump(),
-        user_id="placeholder-user"
+        user_id=user["sub"]
     )
 
     db.add(reservation)
@@ -47,12 +50,14 @@ def create_reservation(
 
 #Read All
 @router.get("/", response_model=List[ReservationOut])
-def list_reservations(db: Session = Depends(get_db)):
+def list_reservations(db: Session = Depends(get_db),
+    user=Depends(require_role("admin")),):
     return db.query(Reservation).all()
 
 #Read by ID
 @router.get("/{reservation_id}", response_model=ReservationOut)
-def get_reservation(reservation_id: int, db: Session = Depends(get_db)):
+def get_reservation(reservation_id: int, db: Session = Depends(get_db),
+    user=Depends(require_role("admin")),):
     reservation = db.query(Reservation).filter(Reservation.id == reservation_id).first()
     if not reservation:
         raise HTTPException(status_code=404, detail="Reservation not found")
@@ -62,7 +67,8 @@ def get_reservation(reservation_id: int, db: Session = Depends(get_db)):
 def update_reservation(
     reservation_id: int,
     data: ReservationUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user=Depends(require_role("admin")),
 ):
     reservation = db.query(Reservation).filter(Reservation.id == reservation_id).first()
     if not reservation:
@@ -76,7 +82,8 @@ def update_reservation(
     return reservation
 #Delete
 @router.delete("/{reservation_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_reservation(reservation_id: int, db: Session = Depends(get_db)):
+def delete_reservation(reservation_id: int, db: Session = Depends(get_db),
+    user=Depends(require_role("admin")),):
     reservation = db.query(Reservation).filter(Reservation.id == reservation_id).first()
     if not reservation:
         raise HTTPException(status_code=404, detail="Reservation not found")

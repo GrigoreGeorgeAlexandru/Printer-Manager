@@ -42,3 +42,18 @@ access: http://localhost:8000/docs
 - `/printers` – manage printers
 - `/companies` – manage client companies
 - `/reservations` – manage printer reservations
+
+### Authentication & Authorization Setup
+
+This application uses Keycloak for authentication and role-based access control (RBAC) integrated with a FastAPI backend.
+
+```bash
+docker start keycloak  #start keycloak
+
+```
+
+```
+
+curl http://localhost:8080 #make sure keycloak server is active, you can also access it in browser from this link
+
+```

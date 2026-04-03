@@ -8,7 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 
-app = FastAPI(debug=True, title="Printer Manager API")
+app = FastAPI(debug=True, title="Printer Manager API",version="1.0.0", docs_url="/docs",
+    openapi_url="/openapi.json")
+
+@app.get("/")
+def root():
+    return {"status": "ok"}
 
 
 @app.get("/db-test")
@@ -16,11 +21,6 @@ def db_test(db: Session = Depends(get_db)):
     return {"ok": True}
 
 
-from fastapi import FastAPI
-
-
-
-
-app.include_router(printers.router)
-app.include_router(companies.router)
-app.include_router(reservations.router)
+app.include_router(printers.router, prefix="/printers", tags=["Printers"])
+app.include_router(companies.router, prefix="/companies", tags=["Companies"])
+app.include_router(reservations.router, prefix="/reservations", tags=["Reservations"])
