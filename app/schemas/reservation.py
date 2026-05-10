@@ -5,7 +5,6 @@ from typing import Optional
 
 class ReservationBase(BaseModel):
     printer_id: int
-    user_id: str
     company_id: int
     start_date: date
     end_date: date

@@ -57,3 +57,13 @@ docker start keycloak  #start keycloak
 curl http://localhost:8080 #make sure keycloak server is active, you can also access it in browser from this link
 
 ```
+
+### Testing
+
+This Application uses both manual testing using Postman and automated testing using pytest.
+To run the automated testing, run:
+
+```
+pytest
+
+```
