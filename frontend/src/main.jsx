@@ -10,16 +10,24 @@ import { Toaster } from "react-hot-toast"
 
 import keycloak from "./auth/keycloak"
 
+import  {AuthProvider}   from "./context/AuthContext";
+
+import  {ReservationProvider}   from "./context/ReservationContext";
 keycloak
   .init({
     onLoad: "login-required",
     checkLoginIframe: false,
   })
   .then(() => {
+    const token = keycloak.token;
     ReactDOM.createRoot(document.getElementById("root")).render(
       <React.StrictMode>
         <Toaster position="top-right" />
-        <App />
+        <AuthProvider>
+  <ReservationProvider>
+    <App />
+  </ReservationProvider>
+</AuthProvider> 
       </React.StrictMode>
     )
 
