@@ -21,31 +21,34 @@ PUBLIC_KEY = get_keycloak_public_key()
 
 def decode_token(token: str):
     try:
-        return jwt.decode(
+        payload = jwt.decode(
             token,
             PUBLIC_KEY,
             algorithms=["RS256"],
             options={"verify_aud": False},
-            audience=settings.keycloak_client_id,
         )
-    except Exception:
+
+        print("JWT OK")
+        return payload
+
+    except Exception as e:
+        print("JWT ERROR:", e)
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token",
         )
         
-        
     
 def get_current_user(
-
     credentials: HTTPAuthorizationCredentials = Depends(security),
+):
+    payload = decode_token(credentials.credentials)
 
-):  
-    print("TEST1")
-    print("TOKEN PAYLOAD:" + str(decode_token(credentials.credentials))) 
-    print("TEST2")
-    return decode_token(credentials.credentials)
+    print("TOKEN PAYLOAD:")
+    print(payload)
 
+    return payload
 
 
 

@@ -7,9 +7,27 @@ import "./index.css"
 
 import { Toaster } from "react-hot-toast"
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <Toaster position="top-right" />
-    <App />
-  </React.StrictMode>
-)
+
+import keycloak from "./auth/keycloak"
+
+keycloak
+  .init({
+    onLoad: "login-required",
+    checkLoginIframe: false,
+  })
+  .then(() => {
+    ReactDOM.createRoot(document.getElementById("root")).render(
+      <React.StrictMode>
+        <Toaster position="top-right" />
+        <App />
+      </React.StrictMode>
+    )
+
+    // TOKEN REFRESH
+    setInterval(() => {
+      keycloak.updateToken(70)
+    }, 60000)
+  })
+  .catch((err) => {
+    console.error("Keycloak init failed", err)
+  })

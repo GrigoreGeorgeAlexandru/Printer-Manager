@@ -6,8 +6,13 @@ import {
   createReservation,
   deleteReservation,
 } from "./services/reservationService"
+import keycloak from "./auth/keycloak"
+
 
 function App() {
+  
+  const isAdmin = keycloak.hasRealmRole("admin")
+
   const [reservations, setReservations] = useState([])
 
   const fetchReservations = async () => {
@@ -65,6 +70,15 @@ function App() {
 
   return (
     <div className="p-8">
+      
+      <button onClick={() => keycloak.login()}className="bg-blue-500 text-white px-4 py-2 rounded mb-6">
+  Login
+</button>
+
+<button onClick={() => keycloak.logout()}className="bg-blue-500 text-white px-4 py-2 rounded mb-6">
+  Logout
+</button>
+      
       <h1 className="text-3xl font-bold mb-6">
         Printer Reservations
       </h1>
@@ -82,13 +96,13 @@ function App() {
           className="border p-4 mb-4 rounded"
         >
           <p>ID: {reservation.id}</p>
-
+  {isAdmin && (
           <button
             onClick={() => handleDelete(reservation.id)}
             className="bg-red-500 text-white px-3 py-1 rounded mt-2"
           >
             Delete
-          </button>
+          </button> )}
         </div>
       ))}
     </div>

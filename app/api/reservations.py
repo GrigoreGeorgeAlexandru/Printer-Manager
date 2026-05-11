@@ -51,13 +51,13 @@ def create_reservation(
 #Read All
 @router.get("/", response_model=List[ReservationOut])
 def list_reservations(db: Session = Depends(get_db),
-    user=Depends(require_role("admin")),):
+    user=Depends(get_current_user),):
     return db.query(Reservation).all()
 
 #Read by ID
 @router.get("/{reservation_id}", response_model=ReservationOut)
 def get_reservation(reservation_id: int, db: Session = Depends(get_db),
-    user=Depends(require_role("admin")),):
+    user=Depends(get_current_user),):
     reservation = db.query(Reservation).filter(Reservation.id == reservation_id).first()
     if not reservation:
         raise HTTPException(status_code=404, detail="Reservation not found")

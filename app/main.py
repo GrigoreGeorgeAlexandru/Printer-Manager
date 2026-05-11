@@ -6,11 +6,18 @@ from app.db.session import SessionLocal
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from fastapi.middleware.cors import CORSMiddleware
 
 
 app = FastAPI(debug=True, title="Printer Manager API",version="1.0.0", docs_url="/docs",
     openapi_url="/openapi.json")
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 @app.get("/")
 def root():
     return {"status": "ok"}
@@ -26,12 +33,3 @@ app.include_router(companies.router, prefix="/companies", tags=["Companies"])
 app.include_router(reservations.router, prefix="/reservations", tags=["Reservations"])
 
 
-from fastapi.middleware.cors import CORSMiddleware
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
