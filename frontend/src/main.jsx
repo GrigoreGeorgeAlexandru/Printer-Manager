@@ -13,6 +13,9 @@ import keycloak from "./auth/keycloak"
 import  {AuthProvider}   from "./context/AuthContext";
 
 import  {ReservationProvider}   from "./context/ReservationContext";
+
+import { BrowserRouter } from "react-router-dom";
+
 keycloak
   .init({
     onLoad: "login-required",
@@ -23,11 +26,13 @@ keycloak
     ReactDOM.createRoot(document.getElementById("root")).render(
       <React.StrictMode>
         <Toaster position="top-right" />
-        <AuthProvider>
-  <ReservationProvider>
-    <App />
-  </ReservationProvider>
-</AuthProvider> 
+    <AuthProvider>
+      <ReservationProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ReservationProvider>
+    </AuthProvider>
       </React.StrictMode>
     )
 

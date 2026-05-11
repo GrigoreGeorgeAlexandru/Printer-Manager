@@ -29,3 +29,10 @@ npm run preview
 ## Keycloak Configuration
 
 Added the frontend-client Client to they keylcloak admin console, with http://127.0.0.1:5173/ as the valid web url and web origin
+
+## Frontend testing
+
+```
+npm run test -- --coverage
+
+```
