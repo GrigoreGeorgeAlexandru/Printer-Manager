@@ -24,3 +24,14 @@ def db_test(db: Session = Depends(get_db)):
 app.include_router(printers.router, prefix="/printers", tags=["Printers"])
 app.include_router(companies.router, prefix="/companies", tags=["Companies"])
 app.include_router(reservations.router, prefix="/reservations", tags=["Reservations"])
+
+
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
