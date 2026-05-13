@@ -78,3 +78,64 @@ http://localhost:3000/ - to access frontend
 
 
 ```
+
+### Docker Swarm commands
+
+```
+docker swarm init
+docker stack deploy -c docker-stack.yml printer-stack
+docker stack services printer-stack
+docker service scale printer-stack_frontend=2
+docker stack rm printer-stack
+
+```
+
+# Docker Swarm vs Kubernetes
+
+## Docker Swarm
+
+### Pros
+- Easy setup
+- Simpler learning curve
+- Native Docker integration
+- Good for small projects
+
+### Cons
+- Fewer enterprise features
+- Smaller ecosystem
+- Less scalable than Kubernetes
+- Less advanced networking
+
+---
+
+## Kubernetes
+
+### Pros
+- Industry standard
+- Extremely scalable
+- Advanced orchestration
+- Self-healing containers
+- Huge ecosystem
+
+### Cons
+- Complex setup
+- Steeper learning curve
+- More configuration required
+- Higher resource usage
+
+---
+
+## Recommendation
+
+For this project, Docker Swarm is more suitable because:
+
+- Smaller application size
+- Easier deployment
+- Faster development setup
+- Simpler maintenance
+- Lower infrastructure complexity
+
+Kubernetes would be more appropriate for:
+- Large-scale enterprise systems
+- Microservice-heavy architectures
+- High-traffic production environments

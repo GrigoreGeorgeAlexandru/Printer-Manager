@@ -17,6 +17,8 @@ services:
       - "8005:8005"
     networks:
       - shared-auth
+      
+      
     
   frontend:
     build:
@@ -34,10 +36,13 @@ services:
    
     networks:
       - shared-auth
+      
 
 networks:
   shared-auth:
     external: true
+
+  
 
 volumes:
   postgres_data:

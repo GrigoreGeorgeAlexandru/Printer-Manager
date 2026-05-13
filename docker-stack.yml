@@ -1,0 +1,77 @@
+version: "3.9"
+
+services:
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - shared-auth-swarm
+    deploy:
+      restart_policy:
+        condition: on-failure
+
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.1
+    command: start-dev
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      - postgres
+
+    networks:
+      - shared-auth-swarm
+
+    deploy:
+      restart_policy:
+        condition: on-failure
+
+
+  backend:
+    image: printer-backend:latest
+    env_file:
+      - ./app/.env
+    ports:
+      - "8005:8005"
+    networks:
+      - shared-auth-swarm
+    deploy:
+      restart_policy:
+        condition: on-failure
+
+
+  frontend:
+    image: printer-frontend:latest
+    ports:
+      - "3000:80"
+    networks:
+      - shared-auth-swarm
+    deploy:
+      restart_policy:
+        condition: on-failure
+
+
+networks:
+  shared-auth:
+    external: true
+  shared-auth-swarm:
+    external: true
+
+volumes:
+  postgres_data:
