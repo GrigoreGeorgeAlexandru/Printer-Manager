@@ -1,7 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "axios";
-
+import { getPrinters } from "../services/printerService";
 import keycloak from "../auth/keycloak";
 import { useReservations } from "../context/ReservationContext";
 import { useAuth } from "../context/AuthContext";
@@ -16,7 +16,11 @@ export default function ReservationsPage() {
     useReservations();
 
   const { token } = useAuth();
-
+  const [printerId, setPrinterId] = useState("");
+  const [companyId, setCompanyId] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [printers, setPrinters] = useState([]);
   const isAdmin = keycloak.hasRealmRole("admin");
 
   const fetchReservations = async () => {
@@ -24,7 +28,7 @@ export default function ReservationsPage() {
       setLoading(true);
 
       const res = await axios.get(
-        "http://localhost:8000/reservations/",
+        "http://localhost:8005/reservations/",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -42,27 +46,66 @@ export default function ReservationsPage() {
     }
   };
 
+const fetchPrinters = async () => {
+  try {
+    const data = await getPrinters();
+
+    setPrinters(data);
+
+  } catch (err) {
+    console.error(err);
+    toast.error("Failed to load printers");
+  }
+};
+
   useEffect(() => {
-    if (token) fetchReservations();
+    if (token) {
+  fetchReservations();
+  fetchPrinters();
+}
   }, [token]);
 
-  const handleCreate = async () => {
-    const data = {
-      printer_id: 1,
-      company_id: 1,
-      start_date: "2026-01-01",
-      end_date: "2026-01-02",
-    };
+const handleCreate = async () => {
+  if (
+    !printerId ||
+    !companyId ||
+    !startDate ||
+    !endDate
+  ) {
+    toast.error("Please fill all fields");
+    return;
+  }
 
-    try {
-      await createReservation(data);
-      toast.success("Reservation created");
-      fetchReservations();
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to create reservation");
-    }
+  if (startDate > endDate) {
+    toast.error("Start date must be before end date");
+    return;
+  }
+
+  const data = {
+    printer_id: Number(printerId),
+    company_id: Number(companyId),
+    start_date: startDate,
+    end_date: endDate,
   };
+
+  try {
+    await createReservation(data);
+
+    toast.success("Reservation created");
+
+    fetchReservations();
+
+    // reset form
+    setPrinterId("");
+    setCompanyId("");
+    setStartDate("");
+    setEndDate("");
+
+  } catch (err) {
+    console.error(err);
+    toast.error("Failed to create reservation");
+  }
+};
 
   const handleDelete = async (id) => {
     try {
@@ -79,12 +122,96 @@ export default function ReservationsPage() {
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-4">Reservations</h1>
 
-      <button
-        onClick={handleCreate}
-        className="bg-green-600 text-white px-4 py-2 rounded mb-4"
-      >
-        Create Reservation
-      </button>
+      <div className="bg-white shadow rounded p-4 mb-6 space-y-4">
+
+  <h2 className="text-lg font-semibold">
+    Create Reservation
+  </h2>
+
+  {/* Printer ID */}
+  <div>
+    <label className="block mb-1 font-medium">
+      Printer ID
+    </label>
+
+    <select
+  value={printerId}
+  onChange={(e) =>
+    setPrinterId(e.target.value)
+  }
+  className="border p-2 rounded w-full"
+>
+  <option value="">
+    Select Printer
+  </option>
+
+  {printers.map((printer) => (
+    <option
+      key={printer.id}
+      value={printer.id}
+    >
+       {printer.name} ({printer.type})
+    </option>
+  ))}
+</select>
+  </div>
+
+  {/* Company ID */}
+  <div>
+    <label className="block mb-1 font-medium">
+      Company ID
+    </label>
+
+    <input
+      type="number"
+      value={companyId}
+      onChange={(e) =>
+        setCompanyId(e.target.value)
+      }
+      className="border p-2 rounded w-full"
+      placeholder="Enter company ID"
+    />
+  </div>
+
+  {/* Start Date */}
+  <div>
+    <label className="block mb-1 font-medium">
+      Start Date
+    </label>
+
+    <input
+      type="date"
+      value={startDate}
+      onChange={(e) =>
+        setStartDate(e.target.value)
+      }
+      className="border p-2 rounded w-full"
+    />
+  </div>
+
+  {/* End Date */}
+  <div>
+    <label className="block mb-1 font-medium">
+      End Date
+    </label>
+
+    <input
+      type="date"
+      value={endDate}
+      onChange={(e) =>
+        setEndDate(e.target.value)
+      }
+      className="border p-2 rounded w-full"
+    />
+  </div>
+
+  <button
+    onClick={handleCreate}
+    className="bg-green-600 text-white px-4 py-2 rounded"
+  >
+    Create Reservation
+  </button>
+</div>
       <DataTable data={reservations} />
       {loading && <p>Loading...</p>}
 

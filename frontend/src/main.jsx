@@ -25,7 +25,7 @@ keycloak
     const token = keycloak.token;
     ReactDOM.createRoot(document.getElementById("root")).render(
       <React.StrictMode>
-        <Toaster position="top-right" />
+        <Toaster position="top" />
     <AuthProvider>
       <ReservationProvider>
         <BrowserRouter>

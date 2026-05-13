@@ -6,8 +6,9 @@ const api = axios.create({
 })
 
 api.interceptors.request.use((config) => {
-  console.log("TOKEN:", keycloak.token)
-  if (keycloak.token) {
+  const token = keycloak.token;
+  console.log("TOKEN:", token);
+  if (token) {
     config.headers.Authorization = `Bearer ${keycloak.token}`
   }
 
@@ -15,3 +16,4 @@ api.interceptors.request.use((config) => {
 })
 
 export default api
+

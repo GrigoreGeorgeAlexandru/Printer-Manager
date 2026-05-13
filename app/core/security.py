@@ -16,14 +16,20 @@ def get_keycloak_public_key():
     return "-----BEGIN PUBLIC KEY-----\n" + r.json()["public_key"] + "\n-----END PUBLIC KEY-----"
 
 
-PUBLIC_KEY = get_keycloak_public_key()
+PUBLIC_KEY = None
+
+def get_public_key():
+    global PUBLIC_KEY
+    if PUBLIC_KEY is None:
+        PUBLIC_KEY = get_keycloak_public_key()
+    return PUBLIC_KEY
 
 
 def decode_token(token: str):
     try:
         payload = jwt.decode(
             token,
-            PUBLIC_KEY,
+            get_public_key(),
             algorithms=["RS256"],
             options={"verify_aud": False},
         )

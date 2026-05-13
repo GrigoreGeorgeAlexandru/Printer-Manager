@@ -67,3 +67,14 @@ To run the automated testing, run:
 pytest
 
 ```
+
+### Dockerization
+
+Both the backend and frontend parts of this application have been dockerized.
+
+```
+http://localhost:8005/ - to access backend
+http://localhost:3000/ - to access frontend
+
+
+```

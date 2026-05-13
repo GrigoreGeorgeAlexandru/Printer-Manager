@@ -1,0 +1,43 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: ./app
+
+    container_name: printer-backend
+
+    restart: always
+
+    env_file:
+      - ./app/.env
+
+    
+    ports:
+      - "8005:8005"
+    networks:
+      - shared-auth
+    
+  frontend:
+    build:
+      context: ./frontend
+
+    container_name: printer-frontend
+
+    restart: always
+
+    depends_on:
+      - backend
+
+    ports:
+      - "3000:80"
+   
+    networks:
+      - shared-auth
+
+networks:
+  shared-auth:
+    external: true
+
+volumes:
+  postgres_data:

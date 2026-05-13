@@ -6,7 +6,7 @@ from app.schemas.printer import PrinterCreate, PrinterUpdate, PrinterOut
 from typing import List
 from app.db.session import get_db
 from app.core.rbac import require_role
-
+from app.core.security import get_current_user
 
 
 router = APIRouter(tags=["Printers"])
@@ -24,12 +24,12 @@ def create_printer(printer: PrinterCreate, db: Session = Depends(get_db),
 #Read All
 @router.get("/", response_model=List[PrinterOut])
 def list_printers(db: Session = Depends(get_db),
-    user=Depends(require_role("admin")),):
+    user=Depends(get_current_user),):
     return db.query(Printer).all()
 #Read by type
 @router.get("/type/{printer_type}",  response_model=List[PrinterOut])
 def get_printer_by_type(printer_type: str, db: Session = Depends(get_db),
-    user=Depends(require_role("admin")),):
+    user=Depends(get_current_user),):
     printer = db.query(Printer).filter(Printer.type == printer_type).all()
     if not printer:
         raise HTTPException(status_code=404, detail="Printer type not found")
@@ -37,7 +37,7 @@ def get_printer_by_type(printer_type: str, db: Session = Depends(get_db),
 #Read by ID
 @router.get("/{printer_id}", response_model=PrinterOut)
 def get_printer(printer_id: int, db: Session = Depends(get_db),
-    user=Depends(require_role("admin")),):
+    user=Depends(get_current_user),):
     printer = db.query(Printer).get(printer_id)
     if not printer:
         raise HTTPException(status_code=404, detail="Printer not found")

@@ -11,4 +11,10 @@ services:
       KEYCLOAK_ADMIN_PASSWORD: admin123
     ports:
       - "8080:8080"
+    networks:
+      - shared-auth
     restart: unless-stopped
+
+networks:
+  shared-auth:
+    external: true

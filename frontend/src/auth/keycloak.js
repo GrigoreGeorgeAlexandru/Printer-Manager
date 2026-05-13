@@ -1,10 +1,11 @@
-import Keycloak from "keycloak-js"
+import Keycloak from "keycloak-js";
 
-const keycloak = new Keycloak({
-  url: import.meta.env.VITE_KEYCLOAK_URL,
+const keycloakConfig = {
+  url: "http://localhost:8080",
   realm: "Printer-Manager",
   clientId: "frontend-client",
-})
+};
 
+const keycloak = new Keycloak(keycloakConfig);
 
-export default keycloak
+export default keycloak;
