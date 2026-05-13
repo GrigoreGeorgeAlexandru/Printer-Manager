@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import keycloak from "../auth/keycloak";
 
 function Navbar() {
+
+  
   const [open, setOpen] = useState(false);
 
   const isAdmin = keycloak.hasRealmRole("admin");
   const isAuthenticated = keycloak.authenticated;
+
+
+  const handleLogout = () => {
+    keycloak.logout({
+      redirectUri: window.location.origin
+    })
+  }
 
   return (
     <nav className="bg-gray-900 text-white p-4">
